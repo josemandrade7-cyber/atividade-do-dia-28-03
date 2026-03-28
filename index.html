@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mapa Interativo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+  />
+
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+    }
+
+    #map {
+      height: 100%;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="map"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+
+  <script>
+    let map;
+    let markers = [];
+
+    function initMap(lat, lng) {
+      map = L.map("map").setView([lat, lng], 15);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap",
+      }).addTo(map);
+
+      // marcador da localização do usuário
+      L.marker([lat, lng]).addTo(map);
+
+      // evento de clique
+      map.on("click", function (e) {
+        const { lat, lng } = e.latlng;
+        const marker = L.marker([lat, lng]).addTo(map);
+        markers.push(marker);
+      });
+    }
+
+    // pegar localização do usuário
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          initMap(pos.coords.latitude, pos.coords.longitude);
+        },
+        () => {
+          // fallback (Aracaju)
+          initMap(-10.9472, -37.0731);
+        }
+      );
+    } else {
+      // fallback
+      initMap(-10.9472, -37.0731);
+    }
+  </script>
+
+</body>
+</html>
